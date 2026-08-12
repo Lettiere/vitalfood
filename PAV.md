@@ -78,3 +78,15 @@ DEV: `APP_ENV=development`, HTTP local, DEBUG ativo, cookies Secure/HSTS/SSL red
 ## Estado e pendências reais
 
 O localhost em `127.0.0.1:8600` está preparado para servir CSS/JS com DEV. Na implantação futura: definir `APP_ENV=production`, segredo forte, hosts/origens HTTPS reais e executar `collectstatic`. CSP pode ser avaliada futuramente com inventário completo de origens. Nenhuma outra pendência desta etapa foi identificada.
+
+## Homologação temporária por IP/HTTP — 2026-08-12
+
+Motivo: permitir homologação com `DEBUG=False` e acesso por IP antes da disponibilidade de domínio e certificado, sem remover o suporte futuro a HTTPS.
+
+Arquivos alterados: `config/settings.py`, `.env.example` e este `PAV.md`. A porta do projeto permanece 8600.
+
+Configuração temporária: `APP_ENV=production`, `SECURE_SSL_REDIRECT=False`, `SESSION_COOKIE_SECURE=False`, `CSRF_COOKIE_SECURE=False` e `SECURE_HSTS_SECONDS=0`. Essa matriz foi validada com `IS_PRODUCTION=True` e `DEBUG=False` sem redirecionamento obrigatório para HTTPS.
+
+Configuração futura HTTPS: definir os três booleanos como `True` e `SECURE_HSTS_SECONDS=31536000`. Os defaults continuam seguros quando os overrides não são fornecidos em produção; HSTS de subdomínios/preload e demais headers foram preservados.
+
+Validação: `manage.py check` sem issues; `manage.py makemigrations --check` sem mudanças; 27 testes executados e aprovados, zero falhas. Nenhuma migration foi criada.
