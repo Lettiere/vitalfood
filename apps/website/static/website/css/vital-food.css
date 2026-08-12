@@ -975,16 +975,53 @@ section{
 
 @media(max-width:680px){
 
-    .navlinks{
-        display:none;
+    .nav{
+        flex-wrap:wrap;
+        gap:0;
     }
 
-    .nav-login{
+    .navlinks{
         display:none;
+        flex:0 0 100%;
+        flex-direction:column;
+        align-items:stretch;
+        gap:0;
+        order:3;
+        padding-top:16px;
+    }
+
+    .nav-actions{
+        display:none;
+        flex:0 0 100%;
+        flex-direction:column;
+        align-items:stretch;
+        gap:12px;
+        order:4;
+        padding:14px 0 4px;
+    }
+
+    .navlinks a,
+    .nav-login{
+        display:block;
+        padding:11px 0;
+    }
+
+    .nav-cta{
+        display:block;
+        width:100%;
+        text-align:center;
     }
 
     .burger{
         display:block;
+    }
+
+    .nav.nav-open .navlinks{
+        display:flex;
+    }
+
+    .nav.nav-open .nav-actions{
+        display:flex;
     }
 
     .hero{

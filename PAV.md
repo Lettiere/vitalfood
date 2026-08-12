@@ -90,3 +90,13 @@ Configuração temporária: `APP_ENV=production`, `SECURE_SSL_REDIRECT=False`, `
 Configuração futura HTTPS: definir os três booleanos como `True` e `SECURE_HSTS_SECONDS=31536000`. Os defaults continuam seguros quando os overrides não são fornecidos em produção; HSTS de subdomínios/preload e demais headers foram preservados.
 
 Validação: `manage.py check` sem issues; `manage.py makemigrations --check` sem mudanças; 27 testes executados e aprovados, zero falhas. Nenhuma migration foi criada.
+
+## Navbar mobile — 2026-08-12
+
+Causa: abaixo de 680px, `.navlinks` e `.nav-login` eram ocultados, mas não havia estado CSS aberto nem JavaScript associado ao botão `.burger`.
+
+Correção: `website/js/vital-food.js` agora alterna `.nav-open`, `aria-expanded` e o rótulo Abrir/Fechar; fecha em segundo clique, links, Escape e retorno ao desktop, preservando o FAQ. No CSS, somente o breakpoint mobile recebeu layout quebrável e vertical, com `.navlinks` e `.nav-actions` visíveis no estado aberto. Entrar/Dashboard e Fale conosco permanecem disponíveis. Desktop não foi alterado e não foi criado overlay ou bloqueio de scroll.
+
+Arquivos alterados/criados: `apps/website/static/website/css/vital-food.css`, `apps/website/static/website/js/vital-food.js`, `apps/website/tests_mobile_nav.py` e `PAV.md`.
+
+Validação: `manage.py check` sem issues; 30 testes executados e aprovados; `node --check` aprovado; asset JavaScript retornou HTTP 200 contendo o controlador `nav-open`.
