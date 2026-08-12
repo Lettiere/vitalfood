@@ -1,0 +1,73 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>
+        {% block title %}
+        Vital Food
+        {% endblock %}
+    </title>
+
+    <meta
+        name="robots"
+        content="noindex,nofollow,noarchive"
+    >
+
+    <meta
+        name="googlebot"
+        content="noindex,nofollow,noarchive"
+    >
+
+    <meta
+        name="theme-color"
+        content="#1F3D2B"
+    >
+
+    {% include "_layout/partials/pwa_head.html" %}
+
+    {% block styles %}
+    {% endblock %}
+
+    {% block extra_head %}
+    {% endblock %}
+
+</head>
+
+<body class="app-shell">
+
+    {% include "_layout/partials/app_header.html" %}
+
+    <div class="app-layout">
+
+        {% include "_layout/partials/app_sidebar.html" %}
+
+        <main class="app-content">
+
+            {% include "_layout/includes/messages.html" %}
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+    <script src="{% static 'js/pwa.js' %}"></script>
+
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+
+</html>

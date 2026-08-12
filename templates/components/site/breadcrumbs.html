@@ -1,0 +1,1 @@
+<nav aria-label="Navegação estrutural"><a href="{% url 'website:home' %}">Início</a> / <a href="{% url 'articles:list' %}">Artigos</a>{% if current %} / <span aria-current="page">{{ current }}</span>{% endif %}</nav>

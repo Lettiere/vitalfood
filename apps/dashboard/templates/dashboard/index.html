@@ -1,0 +1,1 @@
+{% extends "_layouts/base_app.html" %}{% block content %}<section class="app-card"><h1>Dashboard Vital Food</h1><p>Olá, {{ request.user.get_username }}.</p><p>A fundação segura da plataforma está disponível.</p>{% if request.current_customer %}<p>Cliente atual: <strong>{{ request.current_customer.name }}</strong></p>{% endif %}</section>{% endblock %}

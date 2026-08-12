@@ -1,0 +1,13 @@
+{
+  "name": "Vital Food",
+  "short_name": "Vital Food",
+  "description": "Consultoria e gestão em qualidade e segurança alimentar.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F1E6",
+  "theme_color": "#1F3D2B",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "icons": []
+}

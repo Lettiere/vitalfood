@@ -1,0 +1,2 @@
+{% extends "_layouts/base_site.html" %}
+{% block content %}<section><div class="wrap">{% include "components/site/breadcrumbs.html" with current=category.name %}<div class="section-head"><h1>{{ category.name }}</h1><p>{{ category.description }}</p></div><div class="blog-grid">{% for article in page_obj %}{% include "components/site/article_card.html" %}{% empty %}<p>Nenhum artigo publicado nesta categoria.</p>{% endfor %}</div>{% include "components/site/pagination.html" %}</div></section>{% endblock %}

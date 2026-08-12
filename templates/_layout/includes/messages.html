@@ -1,0 +1,18 @@
+{% if messages %}
+
+    <div class="system-messages" aria-live="polite">
+
+        {% for message in messages %}
+
+            <div
+                class="system-message{% if message.tags %} {{ message.tags }}{% endif %}"
+                role="status"
+            >
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+{% endif %}

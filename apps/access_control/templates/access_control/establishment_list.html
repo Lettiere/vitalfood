@@ -1,0 +1,1 @@
+{% extends "_layouts/base_app.html" %}{% block content %}<h1>Estabelecimentos — {{ customer.name }}</h1><ul>{% for establishment in establishments %}<li>{{ establishment.name }}</li>{% empty %}<li>Nenhum estabelecimento.</li>{% endfor %}</ul>{% endblock %}

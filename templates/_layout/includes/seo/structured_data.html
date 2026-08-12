@@ -1,0 +1,7 @@
+{% if seo.structured_data_json %}
+
+<script type="application/ld+json">
+{{ seo.structured_data_json|safe }}
+</script>
+
+{% endif %}

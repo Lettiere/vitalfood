@@ -1,0 +1,37 @@
+<meta
+    name="twitter:card"
+    content="{% if seo.image_url %}summary_large_image{% else %}summary{% endif %}"
+>
+
+<meta
+    name="twitter:title"
+    content="{{ seo.title }}"
+>
+
+<meta
+    name="twitter:description"
+    content="{{ seo.description }}"
+>
+
+{% if seo.twitter_site %}
+
+<meta
+    name="twitter:site"
+    content="{{ seo.twitter_site }}"
+>
+
+{% endif %}
+
+{% if seo.image_url %}
+
+<meta
+    name="twitter:image"
+    content="{{ seo.image_url }}"
+>
+
+<meta
+    name="twitter:image:alt"
+    content="{{ seo.title }}"
+>
+
+{% endif %}
