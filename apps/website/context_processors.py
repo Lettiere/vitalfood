@@ -14,4 +14,4 @@ def site_settings(request):
 
 def site_settings(request):
     from apps.dashboard.models import SiteSettings
-    return {"site_settings": SiteSettings.load(), "google_tag_manager_id": settings.GOOGLE_TAG_MANAGER_ID}
+    return {"site_settings": SiteSettings.load(), "google_tag_manager_id": settings.GOOGLE_TAG_MANAGER_ID, "pwa_debug": settings.DEBUG}

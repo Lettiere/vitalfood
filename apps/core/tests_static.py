@@ -14,6 +14,9 @@ class StaticAssetTests(TestCase):
         "js/pwa-detection.js",
         "css/pwa-install.css",
         "pwa/icon.svg",
+        "pwa/icons/vitalfood-192.png",
+        "pwa/icons/vitalfood-512.png",
+        "pwa/icons/vitalfood-maskable-512.png",
     )
 
     def test_required_assets_resolve_and_return_200(self):
@@ -26,8 +29,15 @@ class StaticAssetTests(TestCase):
         self.assertEqual(self.client.get("/static/does-not-exist.css").status_code, 404)
 
     def test_pwa_endpoints(self):
-        self.assertEqual(self.client.get("/manifest.webmanifest").status_code, 200)
-        self.assertEqual(self.client.get("/service-worker.js").status_code, 200)
+        manifest = self.client.get("/manifest.webmanifest")
+        worker = self.client.get("/service-worker.js")
+        self.assertEqual(manifest.status_code, 200)
+        self.assertEqual(manifest["Content-Type"], "application/manifest+json")
+        self.assertIn("no-cache", manifest["Cache-Control"])
+        self.assertEqual(worker.status_code, 200)
+        self.assertEqual(worker["Content-Type"], "application/javascript")
+        self.assertEqual(worker["Service-Worker-Allowed"], "/")
+        self.assertIn("no-cache", worker["Cache-Control"])
 
     def test_templates_generate_expected_asset_paths(self):
         site = self.client.get("/").content.decode()
@@ -39,5 +49,13 @@ class StaticAssetTests(TestCase):
     def test_manifest_has_installable_icon(self):
         response = self.client.get("/manifest.webmanifest")
         manifest = json.loads(b"".join(response.streaming_content).decode())
+        self.assertEqual(manifest["name"], "VitalFood")
+        self.assertEqual(manifest["short_name"], "VitalFood")
+        self.assertEqual(manifest["start_url"], "/")
+        self.assertEqual(manifest["scope"], "/")
         self.assertEqual(manifest["display"], "standalone")
-        self.assertTrue(manifest["icons"])
+        self.assertEqual({icon["sizes"] for icon in manifest["icons"]}, {"192x192", "512x512"})
+        self.assertTrue(any(icon.get("purpose") == "maskable" for icon in manifest["icons"]))
+        for icon in manifest["icons"]:
+            self.assertEqual(icon["type"], "image/png")
+            self.assertEqual(self.client.get(icon["src"]).status_code, 200)
