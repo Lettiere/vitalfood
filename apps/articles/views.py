@@ -21,8 +21,9 @@ def _seo(request, title, description, canonical=None, article=None):
             "author": {"@type": "Person", "name": article.author.get_full_name() or article.author.get_username()},
             "publisher": {"@type": "Organization", "name": seo["site_name"]},
         }
-        if article.cover_image:
-            data["image"] = request.build_absolute_uri(article.cover_image.url)
+        social_image = article.og_image or article.cover_image
+        if social_image:
+            data["image"] = request.build_absolute_uri(social_image.url)
             seo["image_url"] = data["image"]
         seo["structured_data_json"] = json_ld(data)
     return seo

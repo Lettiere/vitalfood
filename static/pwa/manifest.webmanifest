@@ -9,5 +9,10 @@
   "theme_color": "#1F3D2B",
   "orientation": "portrait-primary",
   "lang": "pt-BR",
-  "icons": []
+  "id": "/",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {"src":"/static/pwa/icon.svg","sizes":"192x192","type":"image/svg+xml","purpose":"any"},
+    {"src":"/static/pwa/icon.svg","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}
+  ]
 }

@@ -4,80 +4,6 @@ from urllib.parse import urljoin
 from django.conf import settings
 
 
-SITE_EMAIL = "vitalfoodconsultoria@gmail.com"
-SITE_PHONE = "+5511975862033"
-
-
-HOME_SERVICES = [
-    {
-        "name": "Segurança Alimentar",
-        "description": (
-            "Implantação de Boas Práticas de Fabricação e APPCC "
-            "para estabelecimentos de alimentação."
-        ),
-    },
-    {
-        "name": "Auditoria e Inspeção",
-        "description": (
-            "Avaliações técnicas para identificação de riscos, "
-            "não conformidades e oportunidades de melhoria."
-        ),
-    },
-    {
-        "name": "Treinamento de Equipes",
-        "description": (
-            "Capacitação prática em segurança alimentar para "
-            "colaboradores e gestores de cozinha."
-        ),
-    },
-    {
-        "name": "Consultoria de Cardápio",
-        "description": (
-            "Desenvolvimento de cardápios equilibrados, nutritivos "
-            "e alinhados ao negócio."
-        ),
-    },
-]
-
-
-HOME_FAQ = [
-    {
-        "question": (
-            "Preciso fechar o estabelecimento durante a consultoria?"
-        ),
-        "answer": (
-            "Não. A maior parte do trabalho é feita em paralelo à operação, "
-            "com visitas agendadas para minimizar qualquer impacto na rotina."
-        ),
-    },
-    {
-        "question": "Vocês emitem laudo técnico?",
-        "answer": (
-            "Sim, entregamos relatórios técnicos assinados por "
-            "nutricionistas responsáveis, que podem ser usados "
-            "como referência em fiscalizações."
-        ),
-    },
-    {
-        "question": "Atendem fora da região de Botucatu?",
-        "answer": (
-            "Atendemos presencialmente a região da Cuesta Paulista e, "
-            "para outras regiões de São Paulo, oferecemos consultoria "
-            "híbrida com visitas pontuais."
-        ),
-    },
-    {
-        "question": (
-            "Quanto tempo leva um processo completo de consultoria?"
-        ),
-        "answer": (
-            "Depende do ponto de partida, mas em média entre "
-            "30 e 60 dias, do diagnóstico até a certificação final."
-        ),
-    },
-]
-
-
 def absolute_url(request, path=None):
     """
     Retorna uma URL absoluta sem depender do host de desenvolvimento
@@ -179,6 +105,8 @@ def noindex_seo(
 
 
 def home_structured_data(request):
+    from apps.dashboard.models import FAQ, Service, SiteSettings
+    site=SiteSettings.load()
     home_url = absolute_url(request, "/")
 
     organization_id = f"{home_url}#organization"
@@ -188,15 +116,15 @@ def home_structured_data(request):
     organization = {
         "@type": "Organization",
         "@id": organization_id,
-        "name": settings.SEO_SITE_NAME,
+        "name": site.company_name or settings.SEO_SITE_NAME,
         "url": home_url,
-        "email": SITE_EMAIL,
-        "telephone": SITE_PHONE,
+        "email": site.email,
+        "telephone": site.phone,
         "contactPoint": {
             "@type": "ContactPoint",
             "contactType": "customer service",
-            "telephone": SITE_PHONE,
-            "email": SITE_EMAIL,
+            "telephone": site.phone,
+            "email": site.email,
             "availableLanguage": "Portuguese",
         },
     }
@@ -235,16 +163,13 @@ def home_structured_data(request):
 
     services = []
 
-    for index, item in enumerate(
-        HOME_SERVICES,
-        start=1,
-    ):
+    for index, item in enumerate(Service.objects.filter(active=True,featured=True), start=1):
         services.append(
             {
                 "@type": "Service",
                 "@id": f"{home_url}#service-{index}",
-                "name": item["name"],
-                "description": item["description"],
+                "name": item.name,
+                "description": item.summary,
                 "provider": {
                     "@id": organization_id,
                 },
@@ -267,7 +192,7 @@ def home_structured_data(request):
                     "text": item["answer"],
                 },
             }
-            for item in HOME_FAQ
+            for item in ({"question":item.question,"answer":item.answer} for item in FAQ.objects.filter(active=True))
         ],
     }
 

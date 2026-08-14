@@ -11,18 +11,46 @@ from .seo import absolute_url, build_home_seo
 @require_http_methods(["GET", "POST"])
 def home(request):
     from apps.articles.models import Article
+    from apps.dashboard.models import FAQ, Hero, HomeSection, ProcessStep, Service, Testimonial
     from apps.leads.forms import LeadForm
+    tracking_keys = ("utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid")
+    if request.method == "GET":
+        tracking = {key: request.GET.get(key, "")[:200] for key in tracking_keys if request.GET.get(key)}
+        if tracking:
+            tracking["landing_page"] = request.get_full_path()[:500]
+            tracking["referrer"] = request.META.get("HTTP_REFERER", "")[:500]
+            request.session["lead_tracking"] = tracking
+    tracking_keys = ("utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid")
+    if request.method == "GET":
+        tracking = {key: request.GET.get(key, "")[:200] for key in tracking_keys if request.GET.get(key)}
+        if tracking:
+            tracking.update(landing_page=request.get_full_path()[:500], referrer=request.META.get("HTTP_REFERER", "")[:500])
+            request.session["lead_tracking"] = tracking
     form = LeadForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         lead = form.save(commit=False)
         lead.source = "home"
+        for key, value in request.session.pop("lead_tracking", {}).items(): setattr(lead, key, value)
+        for key, value in request.session.pop("lead_tracking", {}).items():
+            setattr(lead, key, value)
         lead.save()
-        messages.success(request, "Solicitação enviada. Entraremos em contato em breve.")
+        lead_section=HomeSection.objects.filter(kind=HomeSection.Kind.LEAD).first()
+        messages.success(request, lead_section.success_message if lead_section else "Sua solicitação foi enviada com sucesso.")
         return redirect("website:home")
+    blocks=[]
+    hero=Hero.objects.filter(active=True).prefetch_related("items").first()
+    if hero: hero.template="website/partials/hero.html"; blocks.append(hero)
+    sections={section.kind:section for section in HomeSection.objects.filter(active=True)}
+    templates={"SERVICES":"website/partials/services.html","PROCESS":"website/partials/process.html","TESTIMONIALS":"website/partials/testimonials.html","ARTICLES":"website/partials/blog.html","LEAD":"website/partials/lead_form.html","FAQ":"website/partials/faq.html","CTA":"website/partials/cta.html"}
+    for section in sections.values(): section.template=templates[section.kind]; blocks.append(section)
+    article_limit=sections.get("ARTICLES").article_limit if sections.get("ARTICLES") else 3
     return render(request, "website/home.html", {
         "seo": build_home_seo(request),
         "lead_form": form,
-        "featured_articles": Article.objects.published().filter(featured=True).select_related("category", "author")[:3],
+        "home_blocks": sorted(blocks,key=lambda block:block.order),
+        "services":Service.objects.filter(active=True,featured=True).order_by("home_order","order"),
+        "process_steps":ProcessStep.objects.filter(active=True), "faqs":FAQ.objects.filter(active=True), "testimonials":Testimonial.objects.filter(active=True),
+        "featured_articles": Article.objects.published().select_related("category", "author")[:article_limit],
     })
 
 

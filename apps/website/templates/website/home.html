@@ -1,12 +1,1 @@
-{% extends "_layouts/base_site.html" %}
-{% block content %}
-{% include "website/partials/hero.html" %}
-{% include "website/partials/stats.html" %}
-{% include "website/partials/services.html" %}
-{% include "website/partials/process.html" %}
-{% include "website/partials/testimonials.html" %}
-{% include "website/partials/blog.html" %}
-{% include "website/partials/lead_form.html" %}
-{% include "website/partials/faq.html" %}
-{% include "website/partials/cta.html" %}
-{% endblock %}
+{% extends "_layouts/base_site.html" %}{% block content %}{% for block in home_blocks %}{% include block.template with block=block %}{% endfor %}{% endblock %}

@@ -5,6 +5,7 @@ from django.db import models
 class GlobalRole(models.Model):
     class Role(models.TextChoices):
         MASTER = "MASTER", "Master"
+        ADMIN = "ADMIN", "Administrador"
         CONSULTANT = "CONSULTANT", "Consultor"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="global_roles")
@@ -42,4 +43,3 @@ class CustomerMembership(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=("user", "customer", "role"), name="unique_customer_role_per_user")]
         indexes = [models.Index(fields=("user", "customer", "active"), name="membership_scope_idx")]
-
