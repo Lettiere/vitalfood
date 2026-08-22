@@ -1,5 +1,7 @@
+import importlib
 from pathlib import Path
 
+from django.apps import apps as django_apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -83,3 +85,36 @@ class NavigationPublicCMS29Tests(TestCase):
         authenticated_home=self.client.get(reverse("website:home"))
         self.assertContains(authenticated_home,f'<a href="{reverse("accounts:login")}">Login</a>',html=False)
         self.assertRedirects(self.client.get(reverse("accounts:login")),reverse("dashboard:index"))
+
+
+class NavigationLoginMigrationTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.migration=importlib.import_module("apps.dashboard.migrations.0007_ensure_header_login_navigation")
+
+    def test_migration_creates_login_when_absent_and_is_idempotent(self):
+        NavigationItem.objects.filter(location=NavigationItem.Location.HEADER,text__iexact="Login").delete()
+        NavigationItem.objects.filter(location=NavigationItem.Location.HEADER,url=reverse("accounts:login")).delete()
+
+        self.migration.ensure_header_login_navigation(django_apps,None)
+        self.migration.ensure_header_login_navigation(django_apps,None)
+
+        items=NavigationItem.objects.filter(location=NavigationItem.Location.HEADER,url=reverse("accounts:login"))
+        self.assertEqual(items.count(),1)
+        item=items.get()
+        self.assertEqual(item.text,"Login")
+        self.assertEqual(item.order,8)
+        self.assertTrue(item.active)
+        self.assertFalse(item.new_tab)
+
+    def test_migration_preserves_custom_header_login(self):
+        NavigationItem.objects.filter(location=NavigationItem.Location.HEADER,text__iexact="Login").delete()
+        NavigationItem.objects.filter(location=NavigationItem.Location.HEADER,url=reverse("accounts:login")).delete()
+        custom=NavigationItem.objects.create(location=NavigationItem.Location.HEADER,text="LOGIN",url="/acesso-customizado/",order=42,active=False,new_tab=True)
+
+        self.migration.ensure_header_login_navigation(django_apps,None)
+
+        custom.refresh_from_db()
+        self.assertEqual((custom.url,custom.order,custom.active,custom.new_tab),("/acesso-customizado/",42,False,True))
+        self.assertFalse(NavigationItem.objects.filter(location=NavigationItem.Location.HEADER,url=reverse("accounts:login")).exists())
