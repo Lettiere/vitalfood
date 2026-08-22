@@ -1,0 +1,34 @@
+{% extends "_layouts/base_site.html" %}
+{% block content %}
+{% if about_settings.active %}
+<section class="about-mission"><div class="wrap"><div class="about-mission-card"{% if about_settings.mission_image %} style="background-image:linear-gradient(#183c2cee,#183c2cee),url('{{ about_settings.mission_image.url }}');background-size:cover;background-position:center"{% endif %}>
+{% if about_settings.mission_eyebrow %}<div class="about-mission-eyebrow">{{ about_settings.mission_eyebrow }}</div>{% endif %}
+{% if about_settings.mission_title %}<h1>{{ about_settings.mission_title }}</h1>{% endif %}
+{% if about_settings.mission_description %}<p>{{ about_settings.mission_description }}</p>{% endif %}
+{% if about_settings.mission_quote %}<blockquote>“{{ about_settings.mission_quote }}”</blockquote>{% endif %}
+{% if about_settings.mission_image %}<span class="sr-only">{{ about_settings.mission_image_alt }}</span>{% endif %}
+</div></div></section>
+
+<section class="about-intro"><div class="wrap"><div class="about-intro-grid"><div>
+{% if about_settings.about_eyebrow %}<div class="eyebrow">{{ about_settings.about_eyebrow }}</div>{% endif %}
+{% if about_settings.about_title %}<h2>{{ about_settings.about_title }}</h2>{% endif %}
+{% if about_settings.about_description %}<div class="about-rich-text">{{ about_settings.about_description|linebreaks }}</div>{% endif %}
+</div><div class="about-image-placeholder">{% if about_settings.about_image %}<img src="{{ about_settings.about_image.url }}" alt="{{ about_settings.about_image_alt }}" loading="lazy">{% elif about_settings.about_image_alt %}<span>{{ about_settings.about_image_alt }}</span>{% endif %}</div></div></div></section>
+
+{% if professionals %}<section class="about-professionals"><div class="wrap"><div class="professional-grid">{% for professional in professionals %}<article class="professional-card">
+{% if professional.photo %}<img src="{{ professional.photo.url }}" alt="{{ professional.photo_alt }}" loading="lazy">{% endif %}
+<div class="professional-body"><h2>{{ professional.first_name }}{% if professional.last_name %} {{ professional.last_name }}{% endif %}</h2>
+{% if professional.professional_title %}<p class="professional-title">{{ professional.professional_title }}</p>{% endif %}
+{% if professional.registration_number %}<p class="professional-registration">{{ professional.registration_number }}</p>{% endif %}
+{% if professional.short_bio %}<p>{{ professional.short_bio }}</p>{% endif %}
+{% if professional.bio %}<div class="professional-bio">{{ professional.bio|linebreaks }}</div>{% endif %}
+{% if professional.specialties %}<div class="professional-specialties">{{ professional.specialties|linebreaks }}</div>{% endif %}
+{% if professional.instagram or professional.linkedin %}<div class="professional-social">{% if professional.instagram %}<a href="{{ professional.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}{% if professional.linkedin %}<a href="{{ professional.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}</div>{% endif %}</div></article>{% endfor %}</div></div></section>{% endif %}
+
+<section class="about-values"><div class="wrap"><div class="section-head">
+{% if about_settings.values_eyebrow %}<div class="eyebrow">{{ about_settings.values_eyebrow }}</div>{% endif %}
+{% if about_settings.values_title %}<h2>{{ about_settings.values_title }}</h2>{% endif %}
+{% if about_settings.values_description %}<p>{{ about_settings.values_description }}</p>{% endif %}
+</div><div class="service-grid">{% for value in company_values %}<article class="service-card">{% if value.icon %}<div class="company-value-icon">{{ value.icon }}</div>{% endif %}<h3>{{ value.title }}</h3><p>{{ value.description }}</p></article>{% endfor %}</div></div></section>
+{% endif %}
+{% endblock %}

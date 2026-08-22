@@ -38,7 +38,7 @@ class CMSPublicTests(TestCase):
         self.assertEqual(self.client.get(published.get_absolute_url()).status_code,200)
         self.assertEqual(self.client.get(reverse("articles:detail",args=["rascunho-secreto"])).status_code,404)
     def test_lead_form_still_creates_lead(self):
-        response=self.client.post(reverse("website:home"),{"name":"Ana","phone":"11999999999","email":"ana@exemplo.com","establishment_type":"Restaurante","message":"Diagnóstico"})
+        response=self.client.post(reverse("website:home"),{"name":"Ana","phone":"11999999999","email":"ana@exemplo.com","company":"Restaurante","service_interest":"Diagnóstico","message":"Preciso de ajuda"})
         self.assertEqual(response.status_code,302); self.assertTrue(Lead.objects.filter(email="ana@exemplo.com").exists())
 
 class CMSPermissionAndFormTests(TestCase):

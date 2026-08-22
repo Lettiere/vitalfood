@@ -1,6 +1,6 @@
+from django.conf import settings
+
 from .seo import default_seo
-from django.conf import settings
-from django.conf import settings
 
 
 def seo_defaults(request):
@@ -8,10 +8,24 @@ def seo_defaults(request):
         "seo": default_seo(request),
     }
 
-def site_settings(request):
-    from apps.dashboard.models import NavigationItem, SiteSettings
-    return {"site_settings": SiteSettings.load(), "header_navigation":NavigationItem.objects.filter(location="HEADER",active=True), "footer_navigation":NavigationItem.objects.filter(location="FOOTER",active=True), "google_tag_manager_id": settings.GOOGLE_TAG_MANAGER_ID}
 
 def site_settings(request):
-    from apps.dashboard.models import SiteSettings
-    return {"site_settings": SiteSettings.load(), "google_tag_manager_id": settings.GOOGLE_TAG_MANAGER_ID, "pwa_debug": settings.DEBUG}
+    from apps.dashboard.models import FooterSettings, HeaderSettings, NavigationItem, SiteSettings
+
+    site = SiteSettings.load()
+    return {
+        "site_settings": site,
+        "site_whatsapp_digits": "".join(character for character in site.whatsapp if character.isdigit()),
+        "header_settings": HeaderSettings.load(),
+        "footer_settings": FooterSettings.load(),
+        "header_navigation": NavigationItem.objects.filter(
+            location="HEADER",
+            active=True,
+        ).order_by("order", "id"),
+        "footer_navigation": NavigationItem.objects.filter(
+            location="FOOTER",
+            active=True,
+        ).order_by("order", "id"),
+        "google_tag_manager_id": settings.GOOGLE_TAG_MANAGER_ID,
+        "pwa_debug": settings.DEBUG,
+    }

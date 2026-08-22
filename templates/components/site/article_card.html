@@ -1,1 +1,20 @@
-<article class="blog-card"><div class="blog-thumb">{% if article.cover_image %}<img src="{{ article.cover_image.url }}" alt="Imagem do artigo {{ article.title }}" loading="lazy">{% endif %}<a class="blog-tag" href="{{ article.category.get_absolute_url }}">{{ article.category.name }}</a></div><div class="blog-body"><div class="blog-date">{{ article.published_at|date:"d M Y" }} · {{ article.author.get_full_name|default:article.author.get_username }}</div><h3>{{ article.title }}</h3><p>{{ article.summary|truncatewords:22 }}</p><a href="{{ article.get_absolute_url }}" class="blog-read">Ler artigo →</a></div></article>
+<article class="blog-card">
+  <div class="blog-thumb">
+    {% if article.cover_image %}
+      <img src="{{ article.cover_image.url }}" alt="Capa do artigo {{ article.title }}" loading="lazy">
+    {% endif %}
+    <a class="blog-tag" href="{{ article.category.get_absolute_url }}">
+      {{ article.category.name }}
+    </a>
+  </div>
+  <div class="blog-body">
+    <div class="blog-date">
+      {{ article.published_at|date:"d M Y" }} · {{ article.author.get_full_name|default:article.author.get_username }}
+    </div>
+    <h3>{{ article.title }}</h3>
+    <p>{{ article.summary|truncatewords:22 }}</p>
+    <a href="{{ article.get_absolute_url }}" class="blog-read">
+      {{ articles_settings.read_more_text }}
+    </a>
+  </div>
+</article>

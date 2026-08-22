@@ -1,5 +1,21 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+
+
+class SingletonModel(models.Model):
+    """Base para configurações que devem possuir apenas um registro."""
+    class Meta: abstract = True
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        if self._state.adding and type(self).objects.filter(pk=1).exists():
+            raise ValidationError("Já existe uma configuração para esta área.")
+        return super().save(*args, **kwargs)
+    @classmethod
+    def load(cls):
+        instance, _ = cls.objects.get_or_create(pk=1)
+        return instance
 
 
 class Service(models.Model):
@@ -9,6 +25,7 @@ class Service(models.Model):
     description = models.TextField("descrição", blank=True)
     category = models.CharField(max_length=100, blank=True)
     image = models.ImageField(upload_to="services/", blank=True)
+    image_alt = models.CharField("texto alternativo da imagem", max_length=160, blank=True, help_text="Descreva a imagem para acessibilidade e mecanismos de busca.")
     icon = models.CharField("ícone", max_length=40, blank=True)
     order = models.PositiveIntegerField("ordem", default=0)
     active = models.BooleanField("ativo", default=True)
@@ -75,12 +92,13 @@ class Testimonial(models.Model):
     role = models.CharField(max_length=100, blank=True)
     text = models.TextField()
     image = models.ImageField(upload_to="testimonials/", blank=True)
+    rating = models.PositiveSmallIntegerField("nota", null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)], help_text="Nota opcional de 1 a 5.")
     order = models.PositiveIntegerField(default=0)
     active = models.BooleanField(default=True)
     class Meta: ordering = ("order",)
 
 
-class SiteSettings(models.Model):
+class SiteSettings(SingletonModel):
     company_name = models.CharField(max_length=140, default="Vital Food")
     phone = models.CharField(max_length=32, blank=True)
     whatsapp = models.CharField(max_length=32, blank=True)
@@ -88,9 +106,11 @@ class SiteSettings(models.Model):
     address = models.CharField(max_length=240, blank=True)
     city = models.CharField(max_length=100, blank=True)
     state = models.CharField(max_length=2, blank=True)
+    postal_code = models.CharField("CEP", max_length=12, blank=True)
     instagram = models.URLField(blank=True)
     facebook = models.URLField(blank=True)
     linkedin = models.URLField(blank=True)
+    tiktok = models.URLField("TikTok", blank=True)
     business_hours = models.CharField(max_length=160, blank=True)
     footer_text = models.CharField(max_length=240, blank=True)
     primary_cta = models.CharField(max_length=100, blank=True)
@@ -103,8 +123,6 @@ class SiteSettings(models.Model):
     index_site = models.BooleanField(default=True)
     company_description = models.TextField("descrição da empresa", blank=True)
     copyright_text = models.CharField("texto de copyright", max_length=240, blank=True)
-    @classmethod
-    def load(cls): return cls.objects.first() or cls()
 
 
 class Hero(models.Model):
@@ -115,8 +133,12 @@ class Hero(models.Model):
     description = models.CharField("texto descritivo", max_length=240)
     primary_button_text = models.CharField("texto do botão principal", max_length=60)
     primary_button_url = models.CharField("URL do botão principal", max_length=300)
+    primary_button_new_tab = models.BooleanField("abrir botão principal em nova aba", default=False)
     secondary_button_text = models.CharField("texto do botão secundário", max_length=60, blank=True)
     secondary_button_url = models.CharField("URL do botão secundário", max_length=300, blank=True)
+    secondary_button_new_tab = models.BooleanField("abrir botão secundário em nova aba", default=False)
+    experience_title = models.CharField("título do destaque sobre a imagem", max_length=100, blank=True, help_text="Exemplo: + de 10 anos.")
+    experience_text = models.CharField("texto do destaque sobre a imagem", max_length=240, blank=True, help_text="Texto complementar exibido sobre a imagem do Hero.")
     image = models.ImageField("imagem principal", upload_to="home/hero/", blank=True, help_text="Tamanho recomendado: 680 × 780 px. WebP, JPG ou PNG. Até 2 MB.")
     image_alt = models.CharField("texto alternativo da imagem", max_length=160, blank=True)
     active = models.BooleanField("ativo", default=True)
@@ -165,6 +187,8 @@ class HomeSection(models.Model):
 
 
 class ProcessStep(models.Model):
+    number = models.CharField("número", max_length=10, blank=True, help_text="Número exibido na etapa, por exemplo: 01.")
+    icon = models.CharField("ícone", max_length=40, blank=True, help_text="Símbolo ou identificador simples do ícone da etapa.")
     title = models.CharField("título", max_length=100)
     description = models.TextField("descrição")
     order = models.PositiveIntegerField("ordem", default=0)
@@ -183,3 +207,94 @@ class NavigationItem(models.Model):
     new_tab = models.BooleanField("abrir em nova aba", default=False)
     class Meta: ordering = ("location", "order", "id"); verbose_name = "item de navegação"; verbose_name_plural = "itens de navegação"
     def __str__(self): return self.text
+
+
+class AboutPageSettings(SingletonModel):
+    active=models.BooleanField("exibir página",default=True)
+    mission_eyebrow=models.CharField("texto pequeno da missão",max_length=100,blank=True,help_text="Texto exibido acima do título principal da seção Missão.")
+    mission_title=models.CharField("título da missão",max_length=240,blank=True)
+    mission_description=models.TextField("texto da missão",blank=True)
+    mission_quote=models.CharField("frase de destaque",max_length=240,blank=True)
+    mission_image=models.ImageField("imagem da missão",upload_to="pages/about/mission/",blank=True,help_text="Imagem opcional. Recomendado: 1600 × 900 px, até 2 MB.")
+    mission_image_alt=models.CharField("texto alternativo da imagem da missão",max_length=160,blank=True)
+    about_eyebrow=models.CharField("texto pequeno da apresentação",max_length=100,blank=True)
+    about_title=models.CharField("título da apresentação",max_length=180,blank=True)
+    about_description=models.TextField("descrição institucional",blank=True)
+    about_image=models.ImageField("imagem da apresentação",upload_to="pages/about/presentation/",blank=True,help_text="Imagem institucional. Recomendado: 1200 × 900 px, até 2 MB.")
+    about_image_alt=models.CharField("texto alternativo da imagem da apresentação",max_length=160,blank=True)
+    values_eyebrow=models.CharField("texto pequeno dos valores",max_length=100,blank=True)
+    values_title=models.CharField("título dos valores",max_length=180,blank=True)
+    values_description=models.TextField("descrição dos valores",blank=True)
+    created_at=models.DateTimeField("criado em",auto_now_add=True); updated_at=models.DateTimeField("atualizado em",auto_now=True)
+    class Meta: verbose_name="configuração da página Quem somos"; verbose_name_plural="configuração da página Quem somos"
+    def __str__(self): return "Página Quem somos"
+
+class Professional(models.Model):
+    first_name=models.CharField("nome",max_length=100); last_name=models.CharField("sobrenome",max_length=100,blank=True)
+    professional_title=models.CharField("cargo / título profissional",max_length=160,blank=True); registration_number=models.CharField("CRN / registro profissional",max_length=80,blank=True)
+    photo=models.ImageField("foto",upload_to="professionals/",blank=True,help_text="Foto profissional. Recomendado: 800 × 1000 px, até 2 MB."); photo_alt=models.CharField("texto alternativo da foto",max_length=160,blank=True)
+    short_bio=models.CharField("apresentação curta",max_length=300,blank=True); bio=models.TextField("biografia",blank=True); specialties=models.TextField("especialidades",blank=True,help_text="Informe em texto livre, separadas por linha ou vírgula.")
+    instagram=models.URLField("Instagram",blank=True); linkedin=models.URLField("LinkedIn",blank=True); order=models.PositiveIntegerField("ordem",default=0); active=models.BooleanField("exibir no site",default=True)
+    created_at=models.DateTimeField("criado em",auto_now_add=True); updated_at=models.DateTimeField("atualizado em",auto_now=True)
+    class Meta: ordering=("order","first_name","last_name"); verbose_name="profissional"; verbose_name_plural="profissionais"
+    def __str__(self): return f"{self.first_name} {self.last_name}".strip()
+
+class CompanyValue(models.Model):
+    title=models.CharField("título",max_length=120); description=models.TextField("descrição"); icon=models.CharField("ícone",max_length=40,blank=True,help_text="Símbolo ou identificador simples do ícone."); order=models.PositiveIntegerField("ordem",default=0); active=models.BooleanField("exibir no site",default=True)
+    class Meta: ordering=("order","id"); verbose_name="valor institucional"; verbose_name_plural="valores institucionais"
+    def __str__(self): return self.title
+
+class ServicesPageSettings(SingletonModel):
+    active=models.BooleanField("exibir página",default=True); eyebrow=models.CharField("texto pequeno acima do título",max_length=100,blank=True); title=models.CharField("título",max_length=180,blank=True); description=models.TextField("descrição",blank=True)
+    cta_eyebrow=models.CharField("texto pequeno do CTA",max_length=100,blank=True); cta_title=models.CharField("título do CTA",max_length=180,blank=True); cta_description=models.TextField("descrição do CTA",blank=True); cta_button_text=models.CharField("texto do botão do CTA",max_length=80,blank=True); cta_button_url=models.CharField("link do botão do CTA",max_length=300,blank=True); cta_button_new_tab=models.BooleanField("abrir botão em nova aba",default=False)
+    created_at=models.DateTimeField("criado em",auto_now_add=True); updated_at=models.DateTimeField("atualizado em",auto_now=True)
+    class Meta: verbose_name="configuração da página Serviços"; verbose_name_plural="configuração da página Serviços"
+    def __str__(self): return "Página Serviços"
+
+class ProcessPageSettings(SingletonModel):
+    active=models.BooleanField("exibir página",default=True); eyebrow=models.CharField("texto pequeno acima do título",max_length=100,blank=True); title=models.CharField("título",max_length=180,blank=True); description=models.TextField("descrição",blank=True); step_label=models.CharField("rótulo das etapas",max_length=40,blank=True,help_text="Exemplo: Passo.")
+    cta_eyebrow=models.CharField("texto pequeno do CTA",max_length=100,blank=True); cta_title=models.CharField("título do CTA",max_length=180,blank=True); cta_description=models.TextField("descrição do CTA",blank=True); cta_button_text=models.CharField("texto do botão do CTA",max_length=80,blank=True); cta_button_url=models.CharField("link do botão do CTA",max_length=300,blank=True); cta_button_new_tab=models.BooleanField("abrir botão em nova aba",default=False)
+    created_at=models.DateTimeField("criado em",auto_now_add=True); updated_at=models.DateTimeField("atualizado em",auto_now=True)
+    class Meta: verbose_name="configuração da página Como funciona"; verbose_name_plural="configuração da página Como funciona"
+    def __str__(self): return "Página Como funciona"
+
+class ContactPageSettings(SingletonModel):
+    active=models.BooleanField("exibir página",default=True); eyebrow=models.CharField("texto pequeno acima do título",max_length=100,blank=True); title=models.CharField("título",max_length=180,blank=True); description=models.TextField("descrição",blank=True)
+    email_label=models.CharField("rótulo do e-mail",max_length=60,blank=True); phone_label=models.CharField("rótulo do telefone",max_length=60,blank=True); location_label=models.CharField("rótulo da localização",max_length=60,blank=True); business_hours_label=models.CharField("rótulo do atendimento",max_length=60,blank=True); whatsapp_button_text=models.CharField("texto do botão do WhatsApp",max_length=80,blank=True)
+    form_eyebrow=models.CharField("texto pequeno do formulário",max_length=100,blank=True); form_title=models.CharField("título do formulário",max_length=180,blank=True); form_description=models.TextField("descrição do formulário",blank=True)
+    name_label=models.CharField("rótulo do nome",max_length=60,blank=True); name_placeholder=models.CharField("exemplo do campo nome",max_length=120,blank=True); email_label_form=models.CharField("rótulo do e-mail no formulário",max_length=60,blank=True); email_placeholder=models.CharField("exemplo do campo e-mail",max_length=120,blank=True)
+    phone_label_form=models.CharField("rótulo do telefone no formulário",max_length=60,blank=True); phone_placeholder=models.CharField("exemplo do campo telefone",max_length=120,blank=True); company_label=models.CharField("rótulo da empresa",max_length=60,blank=True); company_placeholder=models.CharField("exemplo do campo empresa",max_length=120,blank=True)
+    subject_label=models.CharField("rótulo do assunto",max_length=60,blank=True); subject_placeholder=models.CharField("exemplo do campo assunto",max_length=160,blank=True); message_label=models.CharField("rótulo da mensagem",max_length=60,blank=True); message_placeholder=models.CharField("exemplo do campo mensagem",max_length=200,blank=True)
+    submit_button_text=models.CharField("texto do botão de envio",max_length=80,blank=True); success_message=models.CharField("mensagem de sucesso",max_length=240,blank=True)
+    created_at=models.DateTimeField("criado em",auto_now_add=True); updated_at=models.DateTimeField("atualizado em",auto_now=True)
+    class Meta: verbose_name="configuração da página Contato"; verbose_name_plural="configuração da página Contato"
+    def __str__(self): return "Página Contato"
+
+class ArticlesPageSettings(SingletonModel):
+    active=models.BooleanField("exibir página",default=True); eyebrow=models.CharField("texto pequeno acima do título",max_length=100,blank=True); title=models.CharField("título",max_length=180,blank=True); description=models.TextField("descrição",blank=True); read_more_text=models.CharField("texto do link de leitura",max_length=80,blank=True)
+    created_at=models.DateTimeField("criado em",auto_now_add=True); updated_at=models.DateTimeField("atualizado em",auto_now=True)
+    class Meta: verbose_name="configuração da página Artigos"; verbose_name_plural="configuração da página Artigos"
+    def __str__(self): return "Página Artigos"
+
+class PageSEO(models.Model):
+    class Page(models.TextChoices):
+        HOME="HOME","Página inicial"; ABOUT="ABOUT","Quem somos"; SERVICES="SERVICES","Serviços"; PROCESS="PROCESS","Como funciona"; CONTACT="CONTACT","Contato"; ARTICLES="ARTICLES","Artigos"
+    page=models.CharField("página",max_length=16,choices=Page.choices,unique=True)
+    meta_title=models.CharField("título para buscadores",max_length=70,blank=True,help_text="Título recomendado de até 70 caracteres."); meta_description=models.CharField("descrição para buscadores",max_length=160,blank=True,help_text="Resumo recomendado de até 160 caracteres."); canonical_url=models.URLField("URL canônica",blank=True,help_text="Endereço principal desta página para mecanismos de busca.")
+    og_title=models.CharField("título para compartilhamento",max_length=70,blank=True); og_description=models.CharField("descrição para compartilhamento",max_length=160,blank=True); og_image=models.ImageField("imagem para compartilhamento",upload_to="seo/pages/",blank=True,help_text="Recomendado: 1200 × 630 px, até 2 MB.")
+    robots_index=models.BooleanField("permitir indexação",default=True); robots_follow=models.BooleanField("permitir seguir links",default=True); created_at=models.DateTimeField("criado em",auto_now_add=True); updated_at=models.DateTimeField("atualizado em",auto_now=True)
+    class Meta: ordering=("page",); verbose_name="SEO de página"; verbose_name_plural="SEO das páginas"
+    def __str__(self): return self.get_page_display()
+
+class HeaderSettings(SingletonModel):
+    logo=models.ImageField("logo",upload_to="site/header/",blank=True,help_text="Logo do cabeçalho. Recomendado: fundo transparente e largura mínima de 400 px, até 2 MB."); logo_alt=models.CharField("texto alternativo do logo",max_length=160,blank=True)
+    cta_text=models.CharField("texto do botão principal",max_length=80,blank=True); cta_url=models.CharField("link do botão principal",max_length=300,blank=True); cta_active=models.BooleanField("exibir botão principal",default=True); cta_new_tab=models.BooleanField("abrir botão em nova aba",default=False)
+    class Meta: verbose_name="configuração do cabeçalho"; verbose_name_plural="configuração do cabeçalho"
+    def __str__(self): return "Cabeçalho"
+
+class FooterSettings(SingletonModel):
+    logo=models.ImageField("logo",upload_to="site/footer/",blank=True,help_text="Logo do rodapé. Recomendado: fundo transparente e largura mínima de 400 px, até 2 MB."); logo_alt=models.CharField("texto alternativo do logo",max_length=160,blank=True)
+    navigation_title=models.CharField("título da navegação",max_length=80,blank=True); contact_title=models.CharField("título do contato",max_length=80,blank=True); social_title=models.CharField("título das redes sociais",max_length=80,blank=True); rights_text=models.CharField("texto de direitos",max_length=240,blank=True)
+    show_navigation=models.BooleanField("exibir navegação",default=True); show_contact=models.BooleanField("exibir contato",default=True); show_social=models.BooleanField("exibir redes sociais",default=True)
+    class Meta: verbose_name="configuração do rodapé"; verbose_name_plural="configuração do rodapé"
+    def __str__(self): return "Rodapé"

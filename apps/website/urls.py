@@ -2,7 +2,7 @@ from django.contrib.sitemaps.views import sitemap
 from django.urls import path
 
 from . import views
-from .sitemaps import StaticViewSitemap
+from .sitemaps import ArticleSitemap, StaticViewSitemap
 
 
 app_name = "website"
@@ -10,6 +10,7 @@ app_name = "website"
 
 sitemaps = {
     "static": StaticViewSitemap,
+    "articles": ArticleSitemap,
 }
 
 
@@ -18,6 +19,26 @@ urlpatterns = [
         "",
         views.home,
         name="home",
+    ),
+    path(
+        "quem-somos/",
+        views.about,
+        name="about",
+    ),
+    path(
+        "servicos/",
+        views.services,
+        name="services",
+    ),
+    path(
+        "contato/",
+        views.contact,
+        name="contact",
+    ),
+    path(
+        "como-funciona/",
+        views.process_page,
+        name="process",
     ),
     path(
         "offline/",

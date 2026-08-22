@@ -1,0 +1,10 @@
+{% extends "_layouts/base_site.html" %}
+{% block content %}
+{% if process_settings.active %}<section class="process-page"><div class="wrap">
+<div class="process-page-head">{% if process_settings.eyebrow %}<div class="eyebrow">{{ process_settings.eyebrow }}</div>{% endif %}{% if process_settings.title %}<h1>{{ process_settings.title }}</h1>{% endif %}{% if process_settings.description %}<p>{{ process_settings.description }}</p>{% endif %}</div>
+<div class="process-page-timeline">{% for step in process_steps %}<div class="process-page-row {% if forloop.counter|divisibleby:2 %}is-right{% else %}is-left{% endif %}">
+<div class="process-page-number">{% if step.number %}{{ step.number }}{% else %}{{ forloop.counter|stringformat:"02d" }}{% endif %}</div>
+<article class="process-page-card">{% if step.icon %}<div class="process-page-icon">{{ step.icon }}</div>{% endif %}<div class="process-page-card-content">{% if process_settings.step_label or step.number %}<span>{% if process_settings.step_label %}{{ process_settings.step_label }}{% endif %} {% if step.number %}{{ step.number }}{% else %}{{ forloop.counter|stringformat:"02d" }}{% endif %}</span>{% endif %}<h2>{{ step.title }}</h2><p>{{ step.description }}</p></div></article></div>{% empty %}<p>Nenhuma etapa cadastrada.</p>{% endfor %}</div>
+{% if process_settings.cta_eyebrow or process_settings.cta_title or process_settings.cta_description or process_settings.cta_button_text %}<div class="process-page-cta">{% if process_settings.cta_eyebrow %}<div class="eyebrow">{{ process_settings.cta_eyebrow }}</div>{% endif %}{% if process_settings.cta_title %}<h2>{{ process_settings.cta_title }}</h2>{% endif %}{% if process_settings.cta_description %}<p>{{ process_settings.cta_description }}</p>{% endif %}{% if process_settings.cta_button_text %}<a href="{{ process_settings.cta_button_url }}" class="btn btn-primary"{% if process_settings.cta_button_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ process_settings.cta_button_text }}</a>{% endif %}</div>{% endif %}
+</div></section>{% endif %}
+{% endblock %}

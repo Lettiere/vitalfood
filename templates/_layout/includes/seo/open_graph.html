@@ -15,12 +15,12 @@
 
 <meta
     property="og:title"
-    content="{{ seo.title }}"
+    content="{{ seo.og_title|default:seo.title }}"
 >
 
 <meta
     property="og:description"
-    content="{{ seo.description }}"
+    content="{{ seo.og_description|default:seo.description }}"
 >
 
 <meta

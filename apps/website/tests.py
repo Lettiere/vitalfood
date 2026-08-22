@@ -37,12 +37,12 @@ class PublicSiteTests(TestCase):
         self.assertNotContains(response, self.draft.title)
 
     def test_valid_lead_persists(self):
-        response = self.client.post("/", {"name": "Pessoa Teste", "phone": "(11) 99999-9999", "email": "pessoa@example.com", "establishment_type": "Restaurante", "message": "Preciso de orientação."})
+        response = self.client.post("/", {"name": "Pessoa Teste", "phone": "(11) 99999-9999", "email": "pessoa@example.com", "company": "Restaurante", "service_interest": "Orientação", "message": "Preciso de orientação."})
         self.assertRedirects(response, "/")
         self.assertEqual(Lead.objects.count(), 1)
 
     def test_invalid_lead_does_not_persist(self):
-        response = self.client.post("/", {"name": "X", "phone": "1", "email": "inválido", "establishment_type": ""})
+        response = self.client.post("/", {"name": "X", "phone": "1", "email": "inválido", "company": ""})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Lead.objects.count(), 0)
         self.assertContains(response, "errorlist")

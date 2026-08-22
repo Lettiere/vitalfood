@@ -15,9 +15,10 @@ class MobileNavigationTests(TestCase):
     def test_header_exposes_accessible_burger_and_all_actions(self):
         self.assertIn('class="burger"', self.header)
         self.assertIn('aria-expanded="false"', self.header)
-        self.assertIn("Entrar", self.header)
-        self.assertIn("Dashboard", self.header)
-        self.assertIn("Fale conosco", self.header)
+        self.assertIn("header_navigation", self.header)
+        self.assertIn("header_settings.cta_active", self.header)
+        self.assertIn("header_settings.cta_text", self.header)
+        self.assertIn('class="nav-actions"', self.header)
 
     def test_mobile_css_has_open_states_without_changing_desktop_rules(self):
         mobile = self.css[self.css.index("@media(max-width:680px)"):]

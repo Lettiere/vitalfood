@@ -1,13 +1,13 @@
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 
-from apps.website.seo import default_seo, json_ld
+from apps.website.seo import absolute_url, default_seo, institutional_seo, json_ld
 from .models import Article, Category
 
 
 def _seo(request, title, description, canonical=None, article=None):
     seo = default_seo(request)
-    seo.update({"title": title, "description": description, "canonical": canonical or request.build_absolute_uri(request.path)})
+    seo.update({"title": title, "description": description, "canonical": canonical or absolute_url(request,request.path),"og_title":title,"og_description":description})
     if article:
         seo["type"] = "article"
         data = {
@@ -30,14 +30,18 @@ def _seo(request, title, description, canonical=None, article=None):
 
 
 def article_list(request):
+    from apps.dashboard.models import ArticlesPageSettings, PageSEO
+    page_settings = ArticlesPageSettings.load()
     page = Paginator(Article.objects.published().select_related("category", "author"), 9).get_page(request.GET.get("page"))
-    return render(request, "articles/list.html", {"page_obj": page, "seo": _seo(request, "Artigos — Vital Food", "Central de conhecimento em segurança alimentar.")})
+    return render(request, "articles/list.html", {"page_obj": page, "articles_settings":page_settings, "seo":institutional_seo(request,page=PageSEO.Page.ARTICLES,editorial_title=page_settings.title,editorial_description=page_settings.description,active=page_settings.active)})
 
 
 def article_category(request, category_slug):
+    from apps.dashboard.models import ArticlesPageSettings
     category = get_object_or_404(Category, slug=category_slug)
     page = Paginator(Article.objects.published().filter(category=category).select_related("category", "author"), 9).get_page(request.GET.get("page"))
-    return render(request, "articles/category.html", {"category": category, "page_obj": page, "seo": _seo(request, f"{category.name} — Vital Food", category.description or "Artigos da Vital Food.")})
+    page_settings=ArticlesPageSettings.load()
+    return render(request, "articles/category.html", {"category": category, "page_obj": page, "articles_settings":page_settings, "seo": _seo(request, category.name, category.description or page_settings.description)})
 
 
 def article_detail(request, slug):
