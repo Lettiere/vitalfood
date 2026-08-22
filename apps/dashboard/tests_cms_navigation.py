@@ -65,3 +65,21 @@ class NavigationPublicCMS29Tests(TestCase):
     def test_mobile_global_menu_keeps_navigation_contract(self):
         NavigationItem.objects.create(text="Link móvel",url="/contato/",location=NavigationItem.Location.HEADER,active=True); response=self.client.get(reverse("website:home")); self.assertContains(response,"Link móvel"); self.assertContains(response,'class="burger"'); self.assertContains(response,'aria-expanded="false"')
         javascript=(settings.BASE_DIR/"apps/website/static/website/js/vital-food.js").read_text(encoding="utf-8"); self.assertIn('navigation.querySelectorAll(".navlinks a, .nav-actions a")',javascript); self.assertIn('classList.toggle("nav-open"',javascript)
+
+    def test_login_is_a_regular_header_item_after_articles(self):
+        articles=NavigationItem.objects.create(text="Artigos",url="/artigos/",location=NavigationItem.Location.HEADER,order=7,active=True)
+        login=NavigationItem.objects.create(text="Login",url=reverse("accounts:login"),location=NavigationItem.Location.HEADER,order=8,active=True,new_tab=False)
+
+        response=self.client.get(reverse("website:home"))
+
+        self.assertEqual(list(response.context["header_navigation"]),[articles,login])
+        self.assertContains(response,f'<a href="{reverse("accounts:login")}">Login</a>',html=False)
+        self.assertContains(response,'class="burger"')
+        self.assertNotIn(login,response.context["footer_navigation"])
+        self.assertEqual(self.client.get(reverse("accounts:login")).status_code,200)
+
+        user=get_user_model().objects.create_user("authenticated-navigation-user")
+        self.client.force_login(user)
+        authenticated_home=self.client.get(reverse("website:home"))
+        self.assertContains(authenticated_home,f'<a href="{reverse("accounts:login")}">Login</a>',html=False)
+        self.assertRedirects(self.client.get(reverse("accounts:login")),reverse("dashboard:index"))
