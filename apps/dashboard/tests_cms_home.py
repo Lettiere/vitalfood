@@ -37,7 +37,7 @@ class HomePublicCMS27Tests(TestCase):
         hidden_faq=FAQ.objects.create(question="Pergunta oculta?",answer="Não publicar",active=False)
         self.sections[HomeSection.Kind.TESTIMONIALS].active=True; self.sections[HomeSection.Kind.TESTIMONIALS].save()
         response=self.client.get("/")
-        for text in (service.name,service.image_alt,step.number,step.icon,step.title,active.name,active.role,active.company,"5/5",faq.question,faq.answer): self.assertContains(response,text)
+        for text in (service.name,service.image_alt,step.number,step.icon,step.title,active.name,active.role,active.company,"★★★★★",faq.question,faq.answer): self.assertContains(response,text)
         for text in (hidden_service.name,hidden.name,hidden_faq.question): self.assertNotContains(response,text)
 
     def test_articles_limit_and_cta_content_come_from_sections(self):

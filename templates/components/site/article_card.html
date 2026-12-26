@@ -9,7 +9,7 @@
   </div>
   <div class="blog-body">
     <div class="blog-date">
-      {{ article.published_at|date:"d M Y" }} · {{ article.author.get_full_name|default:article.author.get_username }}
+      {{ article.published_at|date:"d M Y" }} · {{ article.displayed_author }}
     </div>
     <h3>{{ article.title }}</h3>
     <p>{{ article.summary|truncatewords:22 }}</p>
